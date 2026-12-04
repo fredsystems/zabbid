@@ -74,13 +74,25 @@ jobs:
         # added in later versions, we'll have to bump the minimum version of rust.
         toolchain: ["1.91.0", "stable", "nightly"]
     runs-on: ${{ matrix.os }}
+    # rust-toolchain.toml (the Nix toolchain) overrides `rustup default`,
+    # which is all dtolnay/rust-toolchain sets. RUSTUP_TOOLCHAIN outranks it,
+    # so each leg really runs its toolchain.
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.toolchain }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: ${{ matrix.toolchain }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - run: cargo xtask check
+      # 1.91.0 is the MSRV leg: an older clippy disagrees with the current
+      # one about lints, so it only checks that the workspace compiles,
+      # which is what rust-version promises. stable/nightly keep running
+      # the full xtask check (fmt, clippy -D warnings, cargo-machete, ...).
+      - if: matrix.toolchain != '1.91.0'
+        run: cargo xtask check
+      - if: matrix.toolchain == '1.91.0'
+        run: cargo check --workspace --all-targets --locked
 
   ci-success:
     name: CI Success
