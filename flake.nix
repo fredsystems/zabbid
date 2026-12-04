@@ -59,6 +59,13 @@
               pkgs.pkg-config
             ];
 
+            # diesel's `mysql` and `sqlite` backends link the system client
+            # libraries (mysqlclient-sys, libsqlite3-sys via pkg-config).
+            buildInputs = [
+              pkgs.mariadb-connector-c
+              pkgs.sqlite
+            ];
+
             meta = with pkgs.lib; {
               description = "Bidding tool";
               homepage = "https://github.com/fredsystems/zabbid";
