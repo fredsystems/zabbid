@@ -70,9 +70,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm]
-        # We target 1.91.0 because it is the minimum supported version of Rust. If that build fails, or we rely on language features
+        # We target 1.97.0 because it is the minimum supported version of Rust. If that build fails, or we rely on language features
         # added in later versions, we'll have to bump the minimum version of rust.
-        toolchain: ["1.91.0", "stable", "nightly"]
+        toolchain: ["1.97.0", "stable", "nightly"]
     runs-on: ${{ matrix.os }}
     # rust-toolchain.toml (the Nix toolchain) overrides `rustup default`,
     # which is all dtolnay/rust-toolchain sets. RUSTUP_TOOLCHAIN outranks it,
@@ -85,13 +85,13 @@ jobs:
         with:
           toolchain: ${{ matrix.toolchain }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      # 1.91.0 is the MSRV leg: an older clippy disagrees with the current
+      # 1.97.0 is the MSRV leg: an older clippy disagrees with the current
       # one about lints, so it only checks that the workspace compiles,
       # which is what rust-version promises. stable/nightly keep running
       # the full xtask check (fmt, clippy -D warnings, cargo-machete, ...).
-      - if: matrix.toolchain != '1.91.0'
+      - if: matrix.toolchain != '1.97.0'
         run: cargo xtask check
-      - if: matrix.toolchain == '1.91.0'
+      - if: matrix.toolchain == '1.97.0'
         run: cargo check --workspace --all-targets --locked
 
   ci-success:
